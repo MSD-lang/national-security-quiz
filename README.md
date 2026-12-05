@@ -2,7 +2,7 @@
 
 一题一屏的国家安全教育期末刷题网页，纯静态、单文件、零依赖。
 
-👉 **在线刷题：<https://USERNAME.github.io/REPO/>**（部署后替换）
+👉 **在线刷题：<https://MSD-lang.github.io/national-security-quiz/>**
 
 ## 功能
 
