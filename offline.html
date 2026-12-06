@@ -100,6 +100,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dtbl .nul{color:#cbd5e1}
 .dtbl th.num,.dtbl td.num{text-align:right}
 .tblhint{font-size:11.5px;color:var(--muted);margin-top:6px}
+.tblshadow{position:relative}
+.tblfade{position:absolute;top:0;right:0;bottom:0;width:34px;pointer-events:none;
+  border-radius:0 12px 12px 0;opacity:0;transition:opacity .15s;
+  background:linear-gradient(to right,transparent,var(--card) 88%)}
 .tblbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
 .tblbar .tbltitle{margin:0}
 .copybtn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 10px;
@@ -591,10 +595,20 @@ function renderOne(b, types){
   return `<div class="tblbox">
       <div class="tblbar"><span class="tbltitle">${esc(b.title||"")}</span>
         <button class="copybtn" data-tbl="${ti}">复制</button></div>
-      <div class="tblwrap"><table class="dtbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
-      ${b.head.length>6? `<div class="tblhint">共 ${b.head.length} 列 · 左右滑动查看</div>`:""}
+      <div class="tblshadow"><div class="tblwrap"><table class="dtbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div><div class="tblfade"></div></div>
     </div>`;
 }
+
+function syncFades(){
+  document.querySelectorAll(".tblshadow").forEach(box=>{
+    const wrap = box.querySelector(".tblwrap"), fade = box.querySelector(".tblfade");
+    if(!wrap || !fade) return;
+    const more = wrap.scrollWidth - wrap.clientWidth;
+    fade.style.opacity = more > 4 ? "1" : "0";
+  });
+}
+window.addEventListener("resize", syncFades);
+document.addEventListener("toggle", syncFades, true);
 
 function renderBlocks(blocks){
   const types = typeMap(blocks);
@@ -655,6 +669,7 @@ function renderQ(){
   if(q.kind === "choice") renderChoice(q, rec);
   else if(q.kind === "fill") renderFill(q, rec);
   else renderSubjective(q, rec);
+  requestAnimationFrame(syncFades);
 }
 
 function renderChoice(q, rec){
