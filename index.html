@@ -212,6 +212,7 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.6;font-family:inhe
 .dayline{font-size:12.5px;color:var(--muted);margin:0 0 14px 2px}
 .dayline b{color:var(--fg);font-variant-numeric:tabular-nums}
 .dash > .card.act{width:100%;text-align:left}
+.cards.home > .card:last-child:nth-child(odd){grid-column:1/-1}
 .card.subj{cursor:default}
 .cardhead{display:block;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
 .card.subj .top{display:flex;align-items:center;gap:14px}
@@ -236,11 +237,6 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.6;font-family:inhe
 .chrow .cbar{flex:none;width:64px;height:4px;border-radius:99px;background:var(--line);overflow:hidden}
 .chrow .cbar i{display:block;height:100%;border-radius:99px;background:var(--accent);opacity:.5}
 .chrow .v2{flex:none;width:48px;text-align:right;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
-.datacard{cursor:default}
-.databar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 8px}
-.dbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;
-  font-size:12.5px;color:var(--fg);cursor:pointer}
-.dbtn:hover{border-color:var(--accent);color:var(--accent)}
 .loading{padding:80px 0;text-align:center;color:var(--muted)}
 @media (max-width:520px){
   .hero h1{font-size:23px}
@@ -567,85 +563,6 @@ function home(){
     c.onclick = ()=> wrongView();
     cards.appendChild(c);
   }
-
-  /* 数据：导出 / 导入 */
-  const dc = el(`<div class="card datacard">
-    <div class="k">数据</div>
-    <div class="databar">
-      <button class="dbtn" id="exj">导出备份 JSON</button>
-      <button class="dbtn" id="exc">导出记录 CSV</button>
-      <button class="dbtn" id="imp">导入备份</button>
-    </div>
-    <div class="m">备份包含进度、错题本、继续上次与设置；导入会覆盖当前数据。</div>
-  </div>`);
-  dc.querySelector("#exj").onclick = exportJSON;
-  dc.querySelector("#exc").onclick = exportCSV;
-  dc.querySelector("#imp").onclick = importJSON;
-  cards.appendChild(dc);
-}
-
-/* ---------------- 导出 / 导入 ---------------- */
-function download(name, text, mime){
-  const blob = new Blob([text], {type: mime || "text/plain;charset=utf-8"});
-  const a = document.createElement("a");
-  const url = URL.createObjectURL(blob);
-  a.href = url; a.download = name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=> URL.revokeObjectURL(url), 1500);
-}
-function exportJSON(){
-  const data = {
-    app: "qimo", v: 3, at: new Date().toISOString(),
-    hist: ls.get(K_HIST, {}), wrong: ls.get(K_WRONG, {}),
-    resume: ls.get(K_RESUME, {}), pref: ls.get(K_PREF, {}),
-    days: ls.get(K_DAYS, {})
-  };
-  download(`期末复习-备份-${dayKey()}.json`, JSON.stringify(data, null, 1), "application/json");
-}
-function exportCSV(){
-  const rows = [["科目", "题号", "章节", "看到次数", "答对次数", "答错次数"]];
-  const h = history();
-  MANIFEST.subjects.forEach(s=>{
-    const ix = IDX && IDX[s.id];
-    const modOf = {};
-    if(ix) ix.mods.forEach(m=> m.ids.forEach(id=> { modOf[id] = m.m; }));
-    allIdsOf(s.id).forEach(id=>{
-      const e = h[s.id + ":" + id];
-      if(!e) return;
-      rows.push([s.name, id, modOf[id] || "", e.seen || 0, e.right || 0, e.wrong || 0]);
-    });
-  });
-  const csv = "\ufeff" + rows.map(r=> r.map(c=>{
-    const t = String(c);
-    return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
-  }).join(",")).join("\r\n");
-  download(`期末复习-做题记录-${dayKey()}.csv`, csv, "text/csv;charset=utf-8");
-}
-function importJSON(){
-  const inp = document.createElement("input");
-  inp.type = "file"; inp.accept = ".json,application/json";
-  inp.onchange = ()=>{
-    const f = inp.files && inp.files[0];
-    if(!f) return;
-    const rd = new FileReader();
-    rd.onload = ()=>{
-      try{
-        const d = JSON.parse(rd.result);
-        if(!d || d.app !== "qimo") throw new Error("这不是本站导出的备份文件");
-        if(!confirm("导入会覆盖当前的进度、错题本与设置，确定吗？")) return;
-        if(d.hist) ls.set(K_HIST, d.hist);
-        if(d.wrong) ls.set(K_WRONG, d.wrong);
-        if(d.resume) ls.set(K_RESUME, d.resume);
-        if(d.pref) ls.set(K_PREF, d.pref);
-        if(d.days) ls.set(K_DAYS, d.days);
-        location.reload();
-      }catch(e){
-        alert("导入失败：" + e.message);
-      }
-    };
-    rd.readAsText(f);
-  };
-  inp.click();
 }
 
 /* ---------------- 科目页 ---------------- */
