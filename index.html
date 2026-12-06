@@ -174,6 +174,15 @@ const K_HIST = "qimo_hist_v2", K_WRONG = "qimo_wrong_v2", K_RESUME = "qimo_resum
 const el = (h)=>{ const d=document.createElement("div"); d.innerHTML=h.trim(); return d.firstElementChild; };
 const esc = (s)=> String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const subj = (id)=> MANIFEST.subjects.find(s=>s.id===id);
+const dispAns = (q, letters)=>{
+  if(!letters) return "";
+  const isJudge = q.type === "判断" || (q.opts && q.opts.length === 2 && q.opts[0] === "正确");
+  if(!isJudge) return letters;
+  return letters.split("").map(L=>{
+    const o = q.opts[L.charCodeAt(0) - 65];
+    return o || L;
+  }).join("、");
+};
 const ls = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v? JSON.parse(v): d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
@@ -677,12 +686,12 @@ function paintSubjective(q, rec){
 /* ---------- 公共 ---------- */
 function feedback(q, rec, chosen){
   const showChosen = (q.kind === "choice" && chosen)
-      ? `<span style="margin-left:16px" class="lbl">你的答案</span><b>${esc(chosen)}</b>` : "";
+      ? `<span style="margin-left:16px" class="lbl">你的答案</span><b>${esc(dispAns(q, chosen))}</b>` : "";
   const canAppeal = (q.kind === "fill" && !rec.correct);
   document.getElementById("fb").innerHTML = `
     <div class="fb ${rec.correct?"right":"wrong"}">
       <div class="r">${rec.correct?"✓ 回答正确":"✗ 回答错误"}</div>
-      <div class="row"><span class="lbl">正确答案</span><b>${esc(q.ans)}</b>${showChosen}</div>
+      <div class="row"><span class="lbl">正确答案</span><b>${esc(dispAns(q, q.ans))}</b>${showChosen}</div>
       ${q.kind!=="choice" && chosen? `<div class="row"><span class="lbl">你的答案</span><b>${esc(chosen)}</b></div>`:""}
       ${q.exp?`<div class="row"><span class="lbl">解析</span>${esc(q.exp)}</div>`:""}
       <div class="src">${esc(q.src)}</div>
@@ -788,7 +797,7 @@ function finish(){
         ${wrong.map(({q,rec})=>`
           <div class="wrongitem">
             <div class="q">${esc(q.stem)}</div>
-            <div class="a">你的答案 <b>${esc(rec.chosen||"—")}</b>　参考答案 <b>${esc(q.ans)}</b>　（${esc(q.type)}题 · ${esc(q.mod)}）</div>
+            <div class="a">你的答案 <b>${esc(rec.chosen? dispAns(q, rec.chosen) : "—")}</b>　参考答案 <b>${esc(dispAns(q, q.ans))}</b>　（${esc(q.type)}题 · ${esc(q.mod)}）</div>
             ${q.exp?`<div class="e">${esc(q.exp)}</div>`:""}
             <div class="a" style="margin-top:4px;font-size:12.5px">${esc(q.src)}</div>
           </div>`).join("")}</div>`:""}
