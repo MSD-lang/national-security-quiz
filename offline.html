@@ -98,6 +98,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dtbl td.k{font-weight:600;color:#1e293b}
 .dtbl tbody tr:nth-child(even) td.k{background:#f4f6fa}
 .dtbl .nul{color:#cbd5e1}
+.dtbl th.num,.dtbl td.num{text-align:right}
 .tblhint{font-size:11.5px;color:var(--muted);margin-top:6px}
 details.secdetails{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;
   background:var(--card);padding:10px 14px}
@@ -526,12 +527,34 @@ function splitStem(q){
 }
 
 /* 结构化内容渲染：文本 / 小标题 / 代码 / 表格 */
-function renderOne(b){
+function typeMap(blocks){
+  const map = {};
+  for(const b of blocks){
+    if(b.t !== "table") continue;
+    const h = b.head;
+    const isSchema = (h.length === 5 && h[0] === "列名") || (h.length === 2 && h[0] === "字段");
+    if(!isSchema) continue;
+    for(const r of b.rows) if(r[0]) map[r[0]] = r[1] || "";
+  }
+  return map;
+}
+
+function alignOf(name, idx, rows, types){
+  const t = (types[name] || "").toLowerCase();
+  if(t) return /int|decimal|numeric|float|double|money|数字/.test(t) ? "num" : "txt";
+  const cells = rows.map(r=>r[idx]).filter(v=>v !== "");
+  if(cells.length >= 3 && cells.filter(v=>/^-?\d+(\.\d+)?$/.test(v)).length / cells.length >= 0.8) return "num";
+  return "txt";
+}
+
+function renderOne(b, types){
   if(b.t === "code") return `<pre class="bcode">${esc(b.v)}</pre>`;
   if(b.t === "text") return `<div class="btext">${esc(b.v)}</div>`;
-  const head = b.head.map(h=>`<th>${esc(h)}</th>`).join("");
+  const al = b.head.map((h,i)=>alignOf(h, i, b.rows, types||{}));
+  const head = b.head.map((h,i)=>`<th${al[i]==="num"?' class="num"':""}>${esc(h)}</th>`).join("");
   const body = b.rows.map(r=>"<tr>"+r.map((c,i)=>
-    `<td${i===0?" class=\"k\"":""}>${c===""? '<span class="nul">—</span>' : esc(c)}</td>`).join("")+"</tr>").join("");
+    `<td class="${[i===0?"k":"", al[i]==="num"?"num":""].filter(Boolean).join(" ")}">${
+      c===""? '<span class="nul">—</span>' : esc(c)}</td>`).join("")+"</tr>").join("");
   return `<div class="tblbox">${b.title? `<div class="tbltitle">${esc(b.title)}</div>`:""}
       <div class="tblwrap"><table class="dtbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
       ${b.head.length>6? `<div class="tblhint">共 ${b.head.length} 列 · 左右滑动查看</div>`:""}
@@ -539,6 +562,7 @@ function renderOne(b){
 }
 
 function renderBlocks(blocks){
+  const types = typeMap(blocks);
   const groups = [];
   let cur = {head:"", items:[]};
   for(const b of blocks){
@@ -547,8 +571,8 @@ function renderBlocks(blocks){
   }
   groups.push(cur);
   return groups.map(g=>{
-    if(!g.head) return g.items.map(renderOne).join("");
-    const inner = g.items.map(renderOne).join("");
+    if(!g.head) return g.items.map(b=>renderOne(b, types)).join("");
+    const inner = g.items.map(b=>renderOne(b, types)).join("");
     if(g.head === "表结构") return `<div class="bhead">${esc(g.head)}</div>${inner}`;
     const tbls = g.items.filter(b=>b.t === "table");
     const rows = tbls.reduce((n,t)=>n+t.rows.length,0);
