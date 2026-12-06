@@ -622,11 +622,22 @@ function renderBlocks(blocks){
   return groups.map(g=>{
     if(!g.head) return g.items.map(b=>renderOne(b, types)).join("");
     const inner = g.items.map(b=>renderOne(b, types)).join("");
-    if(g.head === "表结构") return `<div class="bhead">${esc(g.head)}</div>${inner}`;
     const tbls = g.items.filter(b=>b.t === "table");
-    const rows = tbls.reduce((n,t)=>n+t.rows.length,0);
-    const names = tbls.map(t=>t.title).filter(Boolean).join("、");
-    const meta = tbls.length ? `${names}${names?" · ":""}${rows} 行` : "";
+    if(g.head === "表结构" && tbls.length) return `<div class="bhead">${esc(g.head)}</div>${inner}`;
+    let meta = "";
+    if(tbls.length){
+      const rows = tbls.reduce((n,t)=>n+t.rows.length,0);
+      const names = tbls.map(t=>t.title).filter(Boolean).join("、");
+      meta = `${names}${names?" · ":""}${rows} 行`;
+    }else{
+      const names = [];
+      for(const b of g.items){
+        if(b.t !== "code") continue;
+        const m = b.v.match(/CREATE\s+TABLE\s+[`"]?([\w一-龥]+)/gi) || [];
+        m.forEach(x=>names.push(x.replace(/CREATE\s+TABLE\s+/i, "").replace(/[`"]/g, "")));
+      }
+      meta = names.join("、");
+    }
     return `<details class="secdetails"><summary><span class="dh">${esc(g.head)}</span>${meta? `<span class="dm">${esc(meta)}</span>`:""}</summary><div class="dbody">${inner}</div></details>`;
   }).join("");
 }
