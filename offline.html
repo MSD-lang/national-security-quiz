@@ -669,6 +669,7 @@ function renderQ(){
   if(q.kind === "choice") renderChoice(q, rec);
   else if(q.kind === "fill") renderFill(q, rec);
   else renderSubjective(q, rec);
+  syncFades();
   requestAnimationFrame(syncFades);
 }
 
