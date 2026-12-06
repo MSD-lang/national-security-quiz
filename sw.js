@@ -1,4 +1,4 @@
-const CACHE = "qimo-20261206124257";
+const CACHE = "qimo-20261206130333";
 const SHELL = ["./", "./index.html", "./data/manifest.json", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e)=>{
