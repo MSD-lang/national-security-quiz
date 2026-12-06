@@ -205,9 +205,54 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.6;font-family:inhe
 .wronglist .row .meta{font-size:12.5px;color:var(--muted);margin-top:2px}
 .wronglist .row .cnt{flex:none;font-size:12px;color:var(--bad);background:var(--bad-soft);border-radius:999px;padding:3px 9px}
 .footer{margin-top:28px;font-size:12.5px;color:var(--muted);text-align:center}
+/* ---------- 仪表盘 ---------- */
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+.stat b{display:block;font-size:23px;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.stat b.warm{color:#b45309}
+.stat span{font-size:12px;color:var(--muted)}
+.dayline{font-size:12.5px;color:var(--muted);margin:0 0 14px 2px}
+.dayline b{color:var(--fg);font-variant-numeric:tabular-nums}
+.dash > .card.act{width:100%;text-align:left}
+.card.subj{cursor:default}
+.cardhead{display:block;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.card.subj .top{display:flex;align-items:center;gap:14px}
+.card.subj .top .txt{flex:1;min-width:0}
+.card.subj .m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.subj .m2{font-size:12px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.ringwrap{position:relative;flex:none;display:grid;place-items:center}
+.ringwrap span{position:absolute;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.papers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.pbar span{display:flex;align-items:baseline;gap:6px;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.pbar i{font-style:normal;font-variant-numeric:tabular-nums;opacity:.85}
+.pbar em{display:block;height:4px;border-radius:99px;background:var(--line);overflow:hidden}
+.pbar em u{display:block;height:100%;border-radius:99px;background:var(--accent);opacity:.5}
+.chapbox{margin-top:12px;border-top:1px dashed var(--line);padding-top:9px}
+.chapbox summary{cursor:pointer;list-style:none;font-size:12.5px;color:var(--muted)}
+.chapbox summary::-webkit-details-marker{display:none}
+.chapbox summary::before{content:"\25B8 ";color:var(--accent)}
+.chapbox[open] summary::before{content:"\25BE "}
+.chapbox summary .dm{color:var(--muted);opacity:.85}
+.chrow{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 0;
+  border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.chrow:last-child{border-bottom:0}
+.chrow .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chrow .w{flex:none;font-size:10.5px;color:#b45309;background:#fdf3e7;border-radius:5px;padding:0 5px}
+.chrow .v{flex:none;width:38px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.chrow .v2{flex:none;width:48px;text-align:right;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+.datacard{cursor:default}
+.databar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 8px}
+.dbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;
+  font-size:12.5px;color:var(--fg);cursor:pointer}
+.dbtn:hover{border-color:var(--accent);color:var(--accent)}
 .loading{padding:80px 0;text-align:center;color:var(--muted)}
 @media (max-width:520px){
   .hero h1{font-size:23px}
+  .papers{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{padding:9px 11px}
+  .stat b{font-size:20px}
+  .card.subj .top{gap:10px}
+  .ringwrap svg{width:44px;height:44px}
   .stem{font-size:17px}
   .bigscore{font-size:52px}
   .mrow .name{width:110px}
@@ -226,7 +271,8 @@ const paperCache = {};
 let S = null;
 
 const K_HIST = "qimo_hist_v2", K_WRONG = "qimo_wrong_v2", K_RESUME = "qimo_resume_v2",
-      K_PREF = "qimo_pref_v2";
+      K_PREF = "qimo_pref_v2", K_DAYS = "qimo_days_v3";
+let IDX = null;
 
 const el = (h)=>{ const d=document.createElement("div"); d.innerHTML=h.trim(); return d.firstElementChild; };
 const esc = (s)=> String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -273,6 +319,16 @@ async function loadManifest(){
   if(!r.ok) throw new Error("manifest " + r.status);
   return r.json();
 }
+async function loadIdx(){
+  if(HAS_INLINE && window.INLINE_DATA && window.INLINE_DATA.idx) return window.INLINE_DATA.idx;
+  try{
+    const r = await fetch("data/idx.json", {cache:"no-cache"});
+    if(!r.ok) throw new Error("idx " + r.status);
+    return await r.json();
+  }catch(e){
+    return null;   // 索引失败时首页退化为只有总数，不影响答题
+  }
+}
 async function loadPaper(subId, paperId){
   const key = subId + "::" + paperId;
   if(paperCache[key]) return paperCache[key];
@@ -307,6 +363,64 @@ function progressOf(subId){
   return {seen, right, total: s.total};
 }
 
+/* ---------------- 仪表盘统计 ---------------- */
+const DAY_MS = 86400000;
+function dayKey(d){
+  const x = d || new Date();
+  return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0")
+       + "-" + String(x.getDate()).padStart(2, "0");
+}
+function bumpDay(correct){
+  const days = ls.get(K_DAYS, {});
+  const k = dayKey();
+  const d = days[k] || {n: 0, r: 0};
+  d.n++; if(correct) d.r++;
+  days[k] = d;
+  const keys = Object.keys(days).sort();
+  while(keys.length > 180){ delete days[keys.shift()]; }
+  ls.set(K_DAYS, days);
+}
+function dayInfo(){
+  const days = ls.get(K_DAYS, {});
+  const t = days[dayKey()] || {n: 0, r: 0};
+  let streak = 0, probe = new Date();
+  if(!(days[dayKey()] && days[dayKey()].n > 0)) probe = new Date(probe.getTime() - DAY_MS);
+  for(let i = 0; i < 400; i++){
+    const d = days[dayKey(probe)];
+    if(d && d.n > 0){ streak++; probe = new Date(probe.getTime() - DAY_MS); }
+    else break;
+  }
+  return {today: t.n, todayRight: t.r, streak};
+}
+function rangeStats(sid, ids, h){
+  h = h || history();
+  let seen = 0, r = 0, w = 0;
+  for(const id of ids){
+    const e = h[sid + ":" + id];
+    if(!e) continue;
+    seen++; r += e.right || 0; w += e.wrong || 0;
+  }
+  const att = r + w;
+  return {seen, r, w, att, acc: att ? r / att : null, total: ids.length};
+}
+function allIdsOf(sid){
+  const ix = IDX && IDX[sid];
+  if(!ix) return [];
+  const out = [];
+  ix.mods.forEach(m=>out.push(...m.ids));
+  return out;
+}
+function ringSVG(pct, size){
+  const s = size || 54, st = 5, R = (s - st) / 2, C = 2 * Math.PI * R;
+  const v = Math.max(0, Math.min(1, pct == null ? 0 : pct));
+  const arc = v > 0.005 ? `<circle cx="${s/2}" cy="${s/2}" r="${R}" fill="none" stroke="var(--accent)"
+      stroke-width="${st}" stroke-linecap="round" opacity=".8"
+      stroke-dasharray="${(C*v).toFixed(1)} ${C.toFixed(1)}"
+      transform="rotate(-90 ${s/2} ${s/2})"/>` : "";
+  return `<svg class="ring" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true">
+    <circle cx="${s/2}" cy="${s/2}" r="${R}" fill="none" stroke="var(--line)" stroke-width="${st}"/>${arc}</svg>`;
+}
+
 function recordAnswer(q, correct, chosen){
   const sid = q._sub || S.subId;
   const pid = q._paper || S.paperId;
@@ -315,6 +429,7 @@ function recordAnswer(q, correct, chosen){
   const e = h[key] || {seen:0, right:0, wrong:0};
   e.seen++; correct ? e.right++ : e.wrong++;
   h[key] = e; ls.set(K_HIST, h);
+  bumpDay(correct);
 
   const w = wrongBook();
   if(correct){
@@ -332,10 +447,23 @@ function recordAnswer(q, correct, chosen){
 
 /* ---------------- 首页 ---------------- */
 function home(){
+  const h = history();
+  const wbN = Object.keys(wrongBook()).length;
+  const di = dayInfo();
   const resume = ls.get(K_RESUME, {});
-  const resumeKeys = Object.keys(resume);
-  const wb = wrongBook();
-  const wbCount = Object.keys(wb).length;
+
+  const per = {};
+  let gSeen = 0, gR = 0, gW = 0, gTotal = 0;
+  MANIFEST.subjects.forEach(s=>{
+    const ids = allIdsOf(s.id);
+    const st = ids.length ? rangeStats(s.id, ids, h) : {seen:0, r:0, w:0, att:0, acc:null};
+    st.total = s.total;
+    per[s.id] = st;
+    gSeen += st.seen; gR += st.r; gW += st.w; gTotal += s.total;
+  });
+  const gPct = gTotal ? Math.round(gSeen / gTotal * 100) : 0;
+  const gAcc = (gR + gW) ? gR / (gR + gW) : null;
+
   const app = document.getElementById("app");
   app.innerHTML = `
   <div class="wrap">
@@ -343,54 +471,197 @@ function home(){
       <h1>期末复习</h1>
       <p>一题一屏 · 答完立刻看对错与解析 · 交卷出总分</p>
     </div>
+    <div class="dash" id="dash"></div>
     <div class="cards home" id="cards"></div>
     <div class="tagline">
       <span class="pill">${MANIFEST.subjects.length} 个科目</span>
-      <span class="pill">共 ${MANIFEST.subjects.reduce((a,s)=>a+s.total,0)} 题</span>
+      <span class="pill">共 ${gTotal} 题</span>
       <span class="pill">错题本</span>
       <span class="pill">离线可用</span>
     </div>
     <div class="footer">题目来自课程作业与公开题库整理，仅供复习使用。</div>
   </div>`;
-  const cards = document.getElementById("cards");
 
-  MANIFEST.subjects.forEach(s=>{
-    const pr = progressOf(s.id);
-    const pct = Math.round(pr.seen / s.total * 100);
-    const c = el(`<button class="card big">
-      <div class="k">${esc(s.sub)}</div>
-      <div class="t">${esc(s.name)}</div>
-      <div class="m">${esc(s.desc)} · 已做 ${pr.seen}/${s.total}（${pct}%）</div>
-      <div class="bar-mini"><i style="width:${pct}%"></i></div>
+  const dash = document.getElementById("dash");
+
+  /* 主行动卡：继续上次（不自动跳转，点了才进） */
+  const latest = Object.keys(resume).map(k=>resume[k]).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+  const rs = latest && subj(latest.subId);
+  if(rs && latest.i < latest.len){
+    const c = el(`<button class="card big act">
+      <div class="k">继续上次</div>
+      <div class="t">${esc(rs.name)} · ${esc(latest.name)}</div>
+      <div class="m">第 ${latest.i + 1}/${latest.len} 题 · 已答对 ${(latest.records||[]).filter(r=>r && r.correct).length} 题</div>
+      <div class="bar-mini"><i style="width:${Math.round((latest.i + 1) / latest.len * 100)}%"></i></div>
     </button>`);
-    c.onclick = ()=> subjectView(s.id);
-    cards.appendChild(c);
+    c.onclick = ()=> resumeSession(latest);
+    dash.appendChild(c);
+  }
+
+  /* 三数字 + 今日 */
+  const stat = el(`<div>
+    <div class="statrow">
+      <div class="stat"><b>${gPct}%</b><span>总进度 ${gSeen}/${gTotal}</span></div>
+      <div class="stat"><b>${gAcc == null ? "—" : Math.round(gAcc * 100) + "%"}</b><span>正确率</span></div>
+      <div class="stat"><b class="${wbN ? "warm" : ""}">${wbN}</b><span>待巩固</span></div>
+    </div>
+    <div class="dayline">${
+      di.today
+        ? `今日已做 <b>${di.today}</b> 题${di.todayRight ? ` · 对 <b>${di.todayRight}</b>` : ""}`
+        : "今天还没开始"
+    }${di.streak > 1 ? ` · 连续 <b>${di.streak}</b> 天` : ""}</div>
+  </div>`);
+  dash.appendChild(stat);
+
+  /* 科目卡 */
+  const cards = document.getElementById("cards");
+  MANIFEST.subjects.forEach(s=>{
+    const st = per[s.id];
+    const pct = Math.round(st.seen / s.total * 100);
+    const accTxt = st.acc == null ? "—" : Math.round(st.acc * 100) + "%";
+    const ix = IDX && IDX[s.id];
+
+    const papersHTML = ix ? Object.keys(ix.papers).map(pid=>{
+      const ids = ix.papers[pid];
+      const ps = rangeStats(s.id, ids, h);
+      const p = ids.length ? Math.round(ps.seen / ids.length * 100) : 0;
+      return `<div class="pbar"><span>${esc(pid)} 卷 <i>${ps.seen}/${ids.length}</i></span>
+        <em><u style="width:${p}%"></u></em></div>`;
+    }).join("") : "";
+
+    let chaps = [];
+    if(ix){
+      chaps = ix.mods.map(m=>{
+        const cs = rangeStats(s.id, m.ids, h);
+        return {name: m.m, seen: cs.seen, att: cs.att, acc: cs.acc, total: m.ids.length};
+      }).sort((a,b)=>{
+        const av = a.att >= 3 ? a.acc : null, bv = b.att >= 3 ? b.acc : null;
+        if(av == null && bv == null) return b.seen - a.seen;
+        if(av == null) return 1;
+        if(bv == null) return -1;
+        return av - bv;
+      });
+    }
+    const chapRows = chaps.map(c=>{
+      const weak = c.att >= 5 && c.acc != null && c.acc < 0.7;
+      return `<div class="chrow">
+        <span class="n">${esc(c.name)}</span>
+        ${weak ? '<span class="w">弱</span>' : ""}
+        <span class="v">${c.att ? Math.round(c.acc * 100) + "%" : "—"}</span>
+        <span class="v2">${c.seen}/${c.total}</span></div>`;
+    }).join("");
+    const chapSum = chaps.length
+      ? `章节明细 <span class="dm">${chaps[0].att >= 3 ? "最弱 " + esc(chaps[0].name) : chaps.length + " 项"}</span>`
+      : "章节明细";
+
+    const card = el(`<div class="card big subj">
+      <button class="cardhead">
+        <div class="top">
+          <div class="txt">
+            <div class="k">${esc(s.sub)}</div>
+            <div class="t">${esc(s.name)}</div>
+            <div class="m">${esc(s.desc)}</div>
+            <div class="m2">已做 ${st.seen}/${s.total}（${pct}%）</div>
+          </div>
+          <div class="ringwrap">${ringSVG(st.acc)}<span>${accTxt}</span></div>
+        </div>
+        <div class="bar-mini"><i style="width:${pct}%"></i></div>
+      </button>
+      ${papersHTML ? `<div class="papers">${papersHTML}</div>` : ""}
+      ${chaps.length ? `<details class="chapbox"><summary>${chapSum}</summary>${chapRows}</details>` : ""}
+    </div>`);
+    card.querySelector(".cardhead").onclick = ()=> subjectView(s.id);
+    cards.appendChild(card);
   });
 
-  const secondary = [];
-  if(wbCount){
+  /* 错题本 */
+  if(wbN){
     const c = el(`<button class="card">
       <div class="k">错题本</div>
-      <div class="t">${wbCount} 道错题待巩固</div>
+      <div class="t">${wbN} 道错题待巩固</div>
       <div class="m">答对 2 次自动移出 · 点这里集中重练</div></button>`);
     c.onclick = ()=> wrongView();
-    secondary.push(c);
+    cards.appendChild(c);
   }
 
-  if(resumeKeys.length){
-    const latest = resumeKeys.map(k=>resume[k]).sort((a,b)=>b.ts-a.ts)[0];
-    const s = subj(latest.subId);
-    if(s && latest.i < latest.len){
-      const c = el(`<button class="card" style="border-style:dashed">
-        <div class="k">继续上次</div>
-        <div class="t">${esc(s.name)} · ${esc(latest.name)}</div>
-        <div class="m">第 ${latest.i+1}/${latest.len} 题 · 已答对 ${(latest.records||[]).filter(r=>r&&r.correct).length} 题</div></button>`);
-      c.onclick = ()=> resumeSession(latest);
-      secondary.push(c);
-    }
-  }
-  if(secondary.length === 1) secondary[0].classList.add("wide");
-  secondary.forEach(c=>cards.appendChild(c));
+  /* 数据：导出 / 导入 */
+  const dc = el(`<div class="card datacard">
+    <div class="k">数据</div>
+    <div class="databar">
+      <button class="dbtn" id="exj">导出备份 JSON</button>
+      <button class="dbtn" id="exc">导出记录 CSV</button>
+      <button class="dbtn" id="imp">导入备份</button>
+    </div>
+    <div class="m">备份包含进度、错题本、继续上次与设置；导入会覆盖当前数据。</div>
+  </div>`);
+  dc.querySelector("#exj").onclick = exportJSON;
+  dc.querySelector("#exc").onclick = exportCSV;
+  dc.querySelector("#imp").onclick = importJSON;
+  cards.appendChild(dc);
+}
+
+/* ---------------- 导出 / 导入 ---------------- */
+function download(name, text, mime){
+  const blob = new Blob([text], {type: mime || "text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=> URL.revokeObjectURL(url), 1500);
+}
+function exportJSON(){
+  const data = {
+    app: "qimo", v: 3, at: new Date().toISOString(),
+    hist: ls.get(K_HIST, {}), wrong: ls.get(K_WRONG, {}),
+    resume: ls.get(K_RESUME, {}), pref: ls.get(K_PREF, {}),
+    days: ls.get(K_DAYS, {})
+  };
+  download(`期末复习-备份-${dayKey()}.json`, JSON.stringify(data, null, 1), "application/json");
+}
+function exportCSV(){
+  const rows = [["科目", "题号", "章节", "看到次数", "答对次数", "答错次数"]];
+  const h = history();
+  MANIFEST.subjects.forEach(s=>{
+    const ix = IDX && IDX[s.id];
+    const modOf = {};
+    if(ix) ix.mods.forEach(m=> m.ids.forEach(id=> { modOf[id] = m.m; }));
+    allIdsOf(s.id).forEach(id=>{
+      const e = h[s.id + ":" + id];
+      if(!e) return;
+      rows.push([s.name, id, modOf[id] || "", e.seen || 0, e.right || 0, e.wrong || 0]);
+    });
+  });
+  const csv = "\ufeff" + rows.map(r=> r.map(c=>{
+    const t = String(c);
+    return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }).join(",")).join("\r\n");
+  download(`期末复习-做题记录-${dayKey()}.csv`, csv, "text/csv;charset=utf-8");
+}
+function importJSON(){
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = ".json,application/json";
+  inp.onchange = ()=>{
+    const f = inp.files && inp.files[0];
+    if(!f) return;
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      try{
+        const d = JSON.parse(rd.result);
+        if(!d || d.app !== "qimo") throw new Error("这不是本站导出的备份文件");
+        if(!confirm("导入会覆盖当前的进度、错题本与设置，确定吗？")) return;
+        if(d.hist) ls.set(K_HIST, d.hist);
+        if(d.wrong) ls.set(K_WRONG, d.wrong);
+        if(d.resume) ls.set(K_RESUME, d.resume);
+        if(d.pref) ls.set(K_PREF, d.pref);
+        if(d.days) ls.set(K_DAYS, d.days);
+        location.reload();
+      }catch(e){
+        alert("导入失败：" + e.message);
+      }
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
 }
 
 /* ---------------- 科目页 ---------------- */
@@ -1022,6 +1293,7 @@ document.addEventListener("keydown", (e)=>{
 (async function(){
   try{
     MANIFEST = await loadManifest();
+    IDX = await loadIdx();
     initMarquee();
     home();
   }catch(e){
