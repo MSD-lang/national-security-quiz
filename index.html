@@ -75,6 +75,30 @@ button{font:inherit;color:inherit;cursor:pointer}
 .scoretag{margin-left:auto;font-size:13px;color:var(--muted)}
 .scoretag b{color:var(--accent);font-size:15px}
 .stem{font-size:18.5px;line-height:1.7;font-weight:600;margin:0 0 18px;white-space:pre-wrap}
+/* ---- 结构化题干（数据库主观题） ---- */
+.qcontent{margin:0 0 18px}
+.qcontent .btext{font-size:16px;line-height:1.7;font-weight:600;white-space:pre-wrap;margin:0 0 6px}
+.qcontent .btext + .btext{font-weight:400;font-size:15.5px;color:var(--fg);margin-top:2px}
+.bhead{font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.02em;
+  margin:18px 0 8px;padding-left:9px;border-left:3px solid var(--accent)}
+.bcode{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f7f9fc;
+  font-size:12.5px;line-height:1.6;overflow-x:auto;white-space:pre;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.tblbox{margin:0 0 6px}
+.tbltitle{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);
+  -webkit-overflow-scrolling:touch}
+.dtbl{border-collapse:collapse;width:100%;font-size:12.5px;line-height:1.5}
+.dtbl th{position:sticky;top:0;background:#eef2f9;color:#334155;font-weight:700;text-align:left;
+  padding:7px 10px;white-space:nowrap;border-bottom:1px solid var(--line);font-size:12px}
+.dtbl td{padding:6px 10px;border-bottom:1px solid #eef1f6;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.dtbl tbody tr:last-child td{border-bottom:none}
+.dtbl tbody tr:nth-child(even) td{background:#fafbfd}
+.dtbl td.k{font-weight:600;color:#1e293b}
+.dtbl tbody tr:nth-child(even) td.k{background:#f4f6fa}
+.dtbl .nul{color:#cbd5e1}
+.tblhint{font-size:11.5px;color:var(--muted);margin-top:6px}
 details.stemfold{margin:-8px 0 18px;border:1px solid var(--line);border-radius:12px;
   background:var(--card);padding:10px 14px}
 details.stemfold summary{cursor:pointer;font-size:13.5px;color:var(--muted);font-weight:500;list-style:none}
@@ -492,6 +516,22 @@ function splitStem(q){
   return {head: s.slice(0, cut).trimEnd(), rest: s.slice(cut).trim()};
 }
 
+/* 结构化内容渲染：文本 / 小标题 / 代码 / 表格 */
+function renderBlocks(blocks){
+  return blocks.map(b=>{
+    if(b.t === "h") return `<div class="bhead">${esc(b.v)}</div>`;
+    if(b.t === "code") return `<pre class="bcode">${esc(b.v)}</pre>`;
+    if(b.t === "text") return `<div class="btext">${esc(b.v)}</div>`;
+    const head = b.head.map(h=>`<th>${esc(h)}</th>`).join("");
+    const body = b.rows.map(r=>"<tr>"+r.map((c,i)=>
+      `<td${i===0?" class=\"k\"":""}>${c===""? '<span class="nul">—</span>' : esc(c)}</td>`).join("")+"</tr>").join("");
+    return `<div class="tblbox">${b.title? `<div class="tbltitle">${esc(b.title)}</div>`:""}
+      <div class="tblwrap"><table class="dtbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+      ${b.head.length>6? `<div class="tblhint">共 ${b.head.length} 列 · 左右滑动查看</div>`:""}
+    </div>`;
+  }).join("");
+}
+
 function renderQ(){
   const q = S.qs[S.i];
   const rec = S.records[S.i];
@@ -511,6 +551,7 @@ function renderQ(){
   };
   const body = document.getElementById("body");
   const parts = splitStem(q);
+  const structured = q.blocks && q.blocks.length;
   body.innerHTML = `
     <div class="qmeta">
       <span class="badge">${esc(q.type)}题</span>
@@ -518,8 +559,10 @@ function renderQ(){
       ${q.dup? `<span class="duptag" title="该题在题库中出现 ${q.dup} 次">重复题 ×${q.dup}</span>`:""}
       <span class="scoretag">已得 <b>${score}</b> 分</span>
     </div>
-    <div class="stem">${S.i+1}. ${esc(parts.head)}</div>
-    ${parts.rest? `<details class="stemfold"><summary>展开表结构与样例（题干共 ${q.stem.length} 字）</summary><div class="foldbody">${esc(parts.rest)}</div></details>`:""}
+    ${structured
+      ? `<div class="qcontent">${renderBlocks(q.blocks)}</div>`
+      : `<div class="stem">${S.i+1}. ${esc(parts.head)}</div>
+    ${parts.rest? `<details class="stemfold"><summary>展开表结构与样例（题干共 ${q.stem.length} 字）</summary><div class="foldbody">${esc(parts.rest)}</div></details>`:""}`}
     <div id="zone"></div>
     <div id="fb"></div>
     <div class="actions" id="actions"></div>`;
