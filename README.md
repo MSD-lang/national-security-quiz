@@ -1,6 +1,6 @@
 # 期末复习 · 刷题站
 
-两门课的期末刷题网页，纯静态、单文件、零依赖。
+两门课的期末刷题网页。纯静态、零依赖、可离线。
 
 👉 **在线刷题：<https://MSD-lang.github.io/national-security-quiz/>**
 
@@ -15,33 +15,43 @@
 - **一题一屏**：整卷一次只显示一道题，顶部进度条与题号
 - **答一题看一题**：做完立刻显示对错、正确答案、解析与出处
 - **四种题型**：单选 / 多选 / 判断（点选项即判）、填空（输入框，忽略大小写与空格）、简答与 SQL 编程（看参考答案后自评）
+- **错题本**：答错自动收录，跨卷汇总，可一键集中重练；答对 2 次自动移出
+- **学习进度**：首页显示每科「已做 X/Y」，按题去重统计
+- **随机顺序**：可打乱题目与选项（选项打乱后答案自动重映射）
 - **交卷出总分**：按正确率折算百分制，附答对题数、用时、分模块正确率、错题回顾
-- **重做错题**：交卷页可只重做本轮错题
-- **断点续答**：进度存在浏览器 localStorage，关掉再开能接着做
+- **断点续答**：每卷独立保存进度，关掉再开能接着做
+- **离线可用**：Service Worker 缓存，可「添加到主屏幕」当 App 用（`offline.html` 双击也能直接刷）
 - **键盘操作**：`A` `B` `C` `D` 选答案，`Enter` 下一题 / 提交
 - 手机 / 平板 / 电脑自适应，支持深色模式
 
+## 目录结构
+
+```
+index.html              外壳（33 KB），首屏只加载它
+data/manifest.json      科目与分卷清单（1 KB）
+data/<科目>-<卷>.json    按卷拆分的题库，点进去才下载
+offline.html            单文件离线版（内嵌全部题目，双击即用）
+sw.js                   离线缓存
+manifest.webmanifest    PWA 配置
+icon-192.png / 512.png  图标
+```
+
+首屏 33 KB，进入某卷时再拉该卷数据（30–230 KB），比原来一次性加载 409 KB 快很多。
+
 ## 本地使用
 
-双击 `index.html` 即可，无需联网、无需安装。
-
-或起一个本地服务：
+直接双击 `index.html` 不行（要 fetch 数据文件），起个本地服务：
 
 ```bash
 python -m http.server 8000
 # 打开 http://127.0.0.1:8000
 ```
 
+或者双击 `offline.html`——它把题目全内嵌了，不需要服务。
+
 ## 部署
 
-纯静态，把 `index.html` 放到任意静态托管即可：
-
-| 平台 | 做法 |
-| --- | --- |
-| GitHub Pages | 本仓库 Settings → Pages → Source 选 `main` / `root` |
-| Gitee Pages | 仓库 → 服务 → Gitee Pages |
-| 腾讯云 COS / 阿里云 OSS | 上传文件，开启静态网站托管 |
-| 校内服务器 | 丢进 Nginx 根目录 |
+推 `main` 分支即可，Pages 会自动构建（Settings → Pages → Source: `main` / root）。
 
 ## 题库说明
 
@@ -52,12 +62,11 @@ python -m http.server 8000
 
 ## 自定义
 
-题目数据在 `index.html` 末尾的 `const DATA` 中：
+题目数据在 `data/` 下。单题字段：`type` 题型、`kind` 作答方式（`choice` / `fill` / `subjective`）、`stem` 题干、`opts` 选项、`ans` 答案、`exp` 解析、`src` 出处、`mod` 模块。
 
-```
-{ "subjects": [
-    { "id": "...", "name": "...", "sections": [...], "papers": { "A": [...], "ALL": [...] } }
-] }
-```
+重新生成：
 
-单题字段：`type` 题型、`kind` 作答方式（`choice` / `fill` / `subjective`）、`stem` 题干、`opts` 选项、`ans` 答案、`exp` 解析、`src` 出处、`mod` 模块。
+```bash
+python ../gjaq/conv_mysql.py   # xlsx → mysql.json
+python ../gjaq/build_v3.py     # json → index.html + data/ + offline.html
+```
