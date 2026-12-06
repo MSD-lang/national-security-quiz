@@ -100,6 +100,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dtbl .nul{color:#cbd5e1}
 .dtbl th.num,.dtbl td.num{text-align:right}
 .tblhint{font-size:11.5px;color:var(--muted);margin-top:6px}
+.tblbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
+.tblbar .tbltitle{margin:0}
+.copybtn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 10px;
+  font-size:11.5px;color:var(--muted);cursor:pointer;line-height:1.4;flex:none}
+.copybtn:hover{color:var(--accent);border-color:var(--accent)}
 details.secdetails{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;
   background:var(--card);padding:10px 14px}
 details.secdetails summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:9px}
@@ -527,6 +532,33 @@ function splitStem(q){
 }
 
 /* 结构化内容渲染：文本 / 小标题 / 代码 / 表格 */
+const TBL = [];
+function copyText(t){
+  const legacy = ()=> new Promise((res, rej)=>{
+    const ta = document.createElement("textarea");
+    ta.value = t; ta.style.position = "fixed"; ta.style.left = "-9999px";
+    ta.setAttribute("readonly", "");
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    try{ document.execCommand("copy") ? res() : rej(new Error("copy denied")); }
+    catch(e){ rej(e); }
+    document.body.removeChild(ta);
+  });
+  if(navigator.clipboard && window.isSecureContext)
+    return navigator.clipboard.writeText(t).catch(legacy);
+  return legacy();
+}
+document.addEventListener("click", e=>{
+  const btn = e.target.closest(".copybtn");
+  if(!btn) return;
+  const b = TBL[+btn.dataset.tbl];
+  if(!b) return;
+  const tsv = [b.head, ...b.rows].map(r=>r.join("\t")).join("\n");
+  copyText(tsv).then(()=>{
+    btn.textContent = "已复制";
+    setTimeout(()=>{ btn.textContent = "复制"; }, 1500);
+  }).catch(()=>{ btn.textContent = "复制失败"; setTimeout(()=>{ btn.textContent = "复制"; }, 1500); });
+});
+
 function typeMap(blocks){
   const map = {};
   for(const b of blocks){
@@ -555,7 +587,10 @@ function renderOne(b, types){
   const body = b.rows.map(r=>"<tr>"+r.map((c,i)=>
     `<td class="${[i===0?"k":"", al[i]==="num"?"num":""].filter(Boolean).join(" ")}">${
       c===""? '<span class="nul">—</span>' : esc(c)}</td>`).join("")+"</tr>").join("");
-  return `<div class="tblbox">${b.title? `<div class="tbltitle">${esc(b.title)}</div>`:""}
+  const ti = TBL.push(b) - 1;
+  return `<div class="tblbox">
+      <div class="tblbar"><span class="tbltitle">${esc(b.title||"")}</span>
+        <button class="copybtn" data-tbl="${ti}">复制</button></div>
       <div class="tblwrap"><table class="dtbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
       ${b.head.length>6? `<div class="tblhint">共 ${b.head.length} 列 · 左右滑动查看</div>`:""}
     </div>`;
@@ -602,6 +637,7 @@ function renderQ(){
   const body = document.getElementById("body");
   const parts = splitStem(q);
   const structured = q.blocks && q.blocks.length;
+  TBL.length = 0;
   body.innerHTML = `
     <div class="qmeta">
       <span class="badge">${esc(q.type)}题</span>
