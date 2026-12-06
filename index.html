@@ -85,7 +85,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .qmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
 .badge{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
 .modtag{font-size:12px;color:var(--muted);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stem{font-size:18.5px;line-height:1.7;font-weight:600;margin:0 0 18px;white-space:pre-wrap}
+.stem{font-size:var(--qfs,18.5px);line-height:1.7;font-weight:600;margin:0 0 18px;white-space:pre-wrap}
 /* ---- 结构化题干（数据库主观题） ---- */
 .qcontent{margin:0 0 18px}
 .qcontent .btext{font-size:16px;line-height:1.7;font-weight:600;white-space:pre-wrap;margin:0 0 6px}
@@ -139,7 +139,7 @@ details.stemfold .foldbody{margin-top:10px;font-size:13px;line-height:1.55;white
   overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace}
 .duptag{font-size:12px;padding:3px 9px;border-radius:999px;background:transparent;color:var(--muted);
   border:1px dashed var(--line)}
-.opts{display:flex;flex-direction:column;gap:10px}
+.opts{display:flex;flex-direction:column;gap:10px;font-size:calc(var(--qfs,18.5px) * .84)}
 .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;
   background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:13px 15px;
   transition:.15s border-color,.15s background,.15s transform}
@@ -163,7 +163,8 @@ details.stemfold .foldbody{margin-top:10px;font-size:13px;line-height:1.55;white
 .btn.danger{background:var(--bad)}
 .hint{font-size:13px;color:var(--muted)}
 .field{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:13px;
-  padding:13px 15px;font:inherit;color:var(--ink);outline:none;transition:border-color .15s}
+  padding:13px 15px;font:inherit;font-size:calc(var(--qfs,18.5px) * .88);
+  color:var(--ink);outline:none;transition:border-color .15s}
 .field:focus{border-color:var(--accent)}
 textarea.field{min-height:130px;resize:vertical;line-height:1.6;font-family:inherit}
 .fb{margin-top:18px;border-radius:14px;padding:15px 17px;border:1px solid var(--line);background:var(--card);animation:rise .22s ease}
@@ -172,7 +173,7 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.6;font-family:inhe
 .fb.wrong{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));background:var(--bad-soft)}
 .fb .r{font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .fb.right .r{color:var(--ok)} .fb.wrong .r{color:var(--bad)}
-.fb .row{font-size:14.5px;margin:6px 0;color:var(--ink);white-space:pre-wrap}
+.fb .row{font-size:calc(var(--qfs,18.5px) * .79);margin:6px 0;color:var(--ink);white-space:pre-wrap}
 .fb .lbl{color:var(--muted);margin-right:6px}
 .fb .src{font-size:12.5px;color:var(--muted);margin-top:8px}
 .result{text-align:center;padding-top:24px}
@@ -213,6 +214,68 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.6;font-family:inhe
 .dayline b{color:var(--fg);font-variant-numeric:tabular-nums}
 .dash > .card.act{width:100%;text-align:left}
 .cards.home > .card:last-child:nth-child(odd){grid-column:1/-1}
+/* ---------- 搜索 ---------- */
+.searchbox{position:relative;margin:0 0 14px}
+.sinput{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:10px 14px;font-size:14px;color:var(--fg);outline:none}
+.sinput:focus{border-color:var(--accent)}
+.sres{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 12px 30px rgba(20,30,50,.12);max-height:60vh;overflow:auto}
+.sres.on{display:block}
+.sitem{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;
+  border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);cursor:pointer;font:inherit;color:inherit}
+.sitem:last-child{border-bottom:0}
+.sitem:hover{background:var(--accent-soft)}
+.sitem .st{font-size:13.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sitem .st mark{background:#fff3d6;color:inherit;border-radius:3px;padding:0 1px}
+.sitem .sm{font-size:11.5px;color:var(--muted);margin-top:3px}
+.sempty{padding:14px;font-size:13px;color:var(--muted);text-align:center}
+/* ---------- 字号 ---------- */
+.setrow{display:flex;align-items:center;gap:10px;justify-content:center;margin:22px 0 0;
+  font-size:12.5px;color:var(--muted)}
+.fschips{display:flex;gap:6px}
+.fschip{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:3px 11px;
+  font-size:12.5px;color:var(--muted);cursor:pointer}
+.fschip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* ---------- 错题本筛选 ---------- */
+.fbar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.frow{display:flex;align-items:center;gap:10px;padding:3px 0}
+.fl{flex:none;width:34px;font-size:12.5px;color:var(--muted)}
+.fchips{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{border:1px solid var(--line);background:none;border-radius:99px;padding:2px 10px;
+  font-size:12px;color:var(--muted);cursor:pointer}
+.fchip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.fcount{font-size:12.5px;color:var(--muted);margin:0 0 10px 2px}
+.wrow{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.wrow.on{border-color:var(--accent);background:var(--accent-soft)}
+.wrow .txt{flex:1;min-width:0}
+.wbox{flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);margin-top:2px;position:relative}
+.wbox.on{border-color:var(--accent);background:var(--accent)}
+.wbox.on::after{content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;
+  border:2px solid #fff;border-top:0;border-left:0;transform:rotate(42deg)}
+.wrow .sn{font-size:14.5px;line-height:1.6;white-space:pre-wrap}
+.wrow .meta{font-size:12px;color:var(--muted);margin-top:5px}
+.wrow .cnt{flex:none;font-size:12.5px;color:#b45309;background:#fdf3e7;border-radius:7px;padding:1px 8px}
+.bulkbar{position:sticky;bottom:12px;display:flex;gap:8px;justify-content:center;margin-top:18px;
+  padding:10px;background:color-mix(in srgb,var(--bg) 88%,transparent);border-radius:14px;backdrop-filter:blur(6px)}
+/* ---------- 模拟考试 ---------- */
+.exampanel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:18px}
+.exampanel .eh{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.exampanel .eh b{font-size:15px}
+.exampanel .eh span{font-size:12px;color:var(--muted)}
+.erow{display:flex;align-items:center;gap:10px;padding:5px 0}
+.el{flex:none;width:34px;font-size:12.5px;color:var(--muted)}
+.echips{display:flex;gap:6px;flex-wrap:wrap}
+.echip{border:1px solid var(--line);background:none;border-radius:99px;padding:3px 11px;
+  font-size:12.5px;color:var(--muted);cursor:pointer}
+.echip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.exampanel .btn{margin-top:12px}
+/* ---------- 计时器 ---------- */
+.timer{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);
+  border:1px solid var(--line);border-radius:8px;padding:2px 8px;white-space:nowrap}
+.timer.urgent{color:#b45309;border-color:#e8c9a0;background:#fdf3e7}
 .card.subj{cursor:default}
 .cardhead{display:block;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
 .card.subj .top{display:flex;align-items:center;gap:14px}
@@ -320,6 +383,71 @@ async function loadIdx(){
   }catch(e){
     return null;   // 索引失败时首页退化为只有总数，不影响答题
   }
+}
+
+/* ---------------- 搜索 ---------------- */
+let SEARCH = null;
+async function loadSearch(){
+  if(SEARCH) return SEARCH;
+  if(window.INLINE_DATA && INLINE_DATA.search){ SEARCH = INLINE_DATA.search; return SEARCH; }
+  try{
+    const r = await fetch("data/search.json", {cache:"no-cache"});
+    if(!r.ok) throw new Error("no");
+    SEARCH = await r.json();
+  }catch(e){ SEARCH = []; }
+  return SEARCH;
+}
+
+function escRe(t){ return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function hl(text, terms){
+  let out = esc(text);
+  terms.forEach(t=>{
+    if(!t) return;
+    try{ out = out.replace(new RegExp("(" + escRe(t) + ")", "gi"), "<mark>$1</mark>"); }catch(e){}
+  });
+  return out;
+}
+
+async function runSearch(qstr, host){
+  const terms = qstr.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if(!terms.length){ host.classList.remove("on"); host.innerHTML = ""; return; }
+  const data = await loadSearch();
+  const hits = [];
+  for(const e of data){
+    const hay = ((e[6] || "") + " \u0001 " + (e[7] || "")).toLowerCase();
+    let ok = true;
+    for(const t of terms){ if(hay.indexOf(t) < 0){ ok = false; break; } }
+    if(ok){ hits.push(e); if(hits.length >= 30) break; }
+  }
+  host.classList.add("on");
+  if(!hits.length){ host.innerHTML = `<div class="sempty">没有匹配的题目</div>`; return; }
+  host.innerHTML = "";
+  hits.forEach(e=>{
+    const [sid, id, paper, mod, type, , text] = e;
+    const d = el(`<button class="sitem">
+      <div class="st">${hl(text, terms)}</div>
+      <div class="sm">${esc(subj(sid).name)} · ${esc(type)}题 · ${esc(mod)}</div></button>`);
+    d.onclick = ()=> openSingle(sid, id, paper);
+    host.appendChild(d);
+  });
+}
+
+async function openSingle(sid, id, paper){
+  let qs;
+  try{ qs = await loadPaper(sid, paper); }
+  catch(e){ alert("加载失败，请检查网络后重试"); return; }
+  const q = qs.find(x=> String(x.id) === String(id));
+  if(!q){ alert("题目加载失败"); return; }
+  S = { subId: sid, paperId: paper, name: "搜索结果", qs: [JSON.parse(JSON.stringify(q))],
+        i: 0, picked: [], records: [], t0: Date.now(), mode: "single" };
+  renderQ();
+}
+
+/* ---------------- 字号 ---------------- */
+const FS_PX = {s: "16px", m: "18.5px", l: "21px"};
+function applyFS(){
+  const f = pref().fs || "m";
+  document.documentElement.style.setProperty("--qfs", FS_PX[f] || FS_PX.m);
 }
 async function loadPaper(subId, paperId){
   const key = subId + "::" + paperId;
@@ -461,8 +589,16 @@ function home(){
     <div class="hero">
       <h1>期末复习</h1>
     </div>
+    <div class="searchbox">
+      <input class="sinput" id="sq" placeholder="搜题：输入关键词，如 SHOW TABLES、主键、视图" autocomplete="off">
+      <div class="sres" id="sres"></div>
+    </div>
     <div class="dash" id="dash"></div>
     <div class="cards home" id="cards"></div>
+    <div class="setrow">
+      <span>字号</span>
+      <div class="fschips" id="fschips"></div>
+    </div>
     <div class="tagline">
       <span class="pill">${MANIFEST.subjects.length} 个科目</span>
       <span class="pill">共 ${gTotal} 题</span>
@@ -471,6 +607,27 @@ function home(){
     </div>
     <div class="footer">题目来自课程作业与公开题库整理，仅供复习使用。</div>
   </div>`;
+
+  const sq = document.getElementById("sq");
+  const sres = document.getElementById("sres");
+  let stq = null;
+  sq.oninput = ()=>{
+    clearTimeout(stq);
+    stq = setTimeout(()=> runSearch(sq.value, sres), 160);
+  };
+  sq.onkeydown = (e)=>{ if(e.key === "Escape"){ sq.value = ""; runSearch("", sres); sq.blur(); } };
+
+  const fschips = document.getElementById("fschips");
+  [["s", "小"], ["m", "中"], ["l", "大"]].forEach(([v, t])=>{
+    const b = el(`<button class="fschip${(pref().fs || "m") === v ? " on" : ""}">${t}</button>`);
+    b.onclick = ()=>{
+      const np = pref(); np.fs = v; ls.set(K_PREF, np);
+      applyFS();
+      [...fschips.children].forEach(c=> c.classList.remove("on"));
+      b.classList.add("on");
+    };
+    fschips.appendChild(b);
+  });
 
   const dash = document.getElementById("dash");
 
@@ -581,13 +738,42 @@ function subjectView(subId){
       <span>随机顺序（题目与选项打乱）</span>
     </div>
     <div style="font-size:13px;color:var(--muted);margin-top:6px">已做 ${pr.seen}/${s.total} 题</div>
+    <div class="exampanel" id="exampanel">
+      <div class="eh"><b>模拟考试</b><span>抽客观题 · 限时 · 中途不给答案</span></div>
+      <div class="erow"><span class="el">范围</span><div class="echips" id="escope"></div></div>
+      <div class="erow"><span class="el">题量</span><div class="echips" id="enum"></div></div>
+      <div class="erow"><span class="el">时长</span><div class="echips" id="emins"></div></div>
+      <button class="btn" id="ebegin">开始考试</button>
+    </div>
   </div>`;
-  document.getElementById("back").onclick = home;
+  document.getElementById("back").onclick = ()=>{ stopTimer(); home(); };
   const shuf = document.getElementById("shuf");
   shuf.onclick = ()=>{
     const np = pref(); np.shuffle = !np.shuffle; ls.set(K_PREF, np);
     shuf.classList.toggle("on", np.shuffle);
   };
+
+  /* 模拟考试面板 */
+  const ESCOPE = [["ALL","全部"],["A","A 卷"],["B","B 卷"],["C","C 卷"]];
+  const ENUM = [[20,"20 题"],[50,"50 题"],[0,"全部"]];
+  const EMINS = [[30,"30 分钟"],[60,"60 分钟"],[90,"90 分钟"],[0,"不限时"]];
+  const esel = {scope:"ALL", n:20, mins:30};
+  const chips = (host, arr, key, label)=>{
+    host.innerHTML = "";
+    arr.forEach(([val, txt])=>{
+      const b = el(`<button class="echip${esel[key]===val?" on":""}">${txt}</button>`);
+      b.onclick = ()=>{
+        esel[key] = val;
+        [...host.children].forEach(c=>c.classList.remove("on"));
+        b.classList.add("on");
+      };
+      host.appendChild(b);
+    });
+  };
+  chips(document.getElementById("escope"), ESCOPE, "scope");
+  chips(document.getElementById("enum"), ENUM, "n");
+  chips(document.getElementById("emins"), EMINS, "mins");
+  document.getElementById("ebegin").onclick = ()=> startExam(subId, esel.scope, esel.n, esel.mins);
 
   const body = document.getElementById("body");
   s.sections.forEach(sec=>{
@@ -670,32 +856,114 @@ function clearResume(){
 /* ---------------- 错题本 ---------------- */
 function wrongView(){
   const wb = wrongBook();
-  const keys = Object.keys(wb).sort((a,b)=> (wb[b].times - wb[a].times) || (wb[b].ts - wb[a].ts));
+  const st = { sub:"", type:"", multi:false, sel:new Set() };
   const app = document.getElementById("app");
-  app.innerHTML = `
-  <div class="topbar"><div class="inner">
-    <button class="iconbtn" id="back">← 返回</button>
-    <div style="font-weight:600">错题本</div>
-    <button class="iconbtn" id="start" style="margin-left:auto">开始重练</button>
-  </div></div>
-  <div class="wrap">
-    ${keys.length? `<div class="wronglist" id="list"></div>` :
-      `<div class="loading" style="padding:60px 0">还没有错题，去刷几卷吧</div>`}
-  </div>`;
-  document.getElementById("back").onclick = home;
-  const list = document.getElementById("list");
-  if(!list) return;
-  keys.forEach(k=>{
-    const w = wb[k];
-    const r = el(`<button class="wronglist" style="display:block;padding:0;border:0;background:none;width:100%">
-      <div class="row">
+
+  const render = ()=>{
+    // 每次重绘都从存储重读，避免删除后仍显示旧列表
+    for(const k in wb) delete wb[k];
+    Object.assign(wb, wrongBook());
+    const all = Object.keys(wb).map(k=> Object.assign({key:k}, wb[k]));
+    const subs = [...new Set(all.map(w=>w.subId))];
+    const types = [...new Set(all.map(w=>w.type))];
+    const list = all
+      .filter(w=> (!st.sub || w.subId===st.sub) && (!st.type || w.type===st.type))
+      .sort((a,b)=> (b.times - a.times) || (b.ts - a.ts));
+    st.list = list.map(w=>w.key);
+
+    app.innerHTML = `
+    <div class="topbar"><div class="inner">
+      <button class="iconbtn" id="back">← 返回</button>
+      <div style="font-weight:600">错题本</div>
+      <button class="iconbtn" id="multi" style="margin-left:auto">${st.multi ? "完成" : "多选"}</button>
+    </div></div>
+    <div class="wrap">
+      ${all.length ? `
+      <div class="fbar">
+        <div class="frow"><span class="fl">科目</span><div class="fchips" id="fsub"></div></div>
+        <div class="frow"><span class="fl">题型</span><div class="fchips" id="ftype"></div></div>
+      </div>
+      <div class="fcount">共 ${list.length} 道${list.length!==all.length? `（全部 ${all.length} 道）`:""}</div>` : ""}
+      <div id="list"></div>
+      ${st.multi ? `<div class="bulkbar" id="bulk">
+        <button class="btn" id="bstart">重练选中（${st.sel.size}）</button>
+        <button class="btn ghost" id="bdel">移出（${st.sel.size}）</button>
+        <button class="btn ghost" id="ball">全选</button>
+      </div>` : `<div class="bulkbar" id="bulk"><button class="btn" id="bstartall">开始重练全部（${list.length}）</button></div>`}
+    </div>`;
+
+    document.getElementById("back").onclick = home;
+    document.getElementById("multi").onclick = ()=>{
+      st.multi = !st.multi; st.sel.clear(); render();
+    };
+
+    const chipRow = (host, label, values, key)=>{
+      const map = [{v:"", t:"全部"}].concat(values.map(v=>({v, t:v})));
+      host.innerHTML = "";
+      map.forEach(o=>{
+        const b = el(`<button class="fchip${st[key]===o.v ? " on" : ""}">${esc(o.t)}</button>`);
+        b.onclick = ()=>{ st[key] = o.v; st.sel.clear(); render(); };
+        host.appendChild(b);
+      });
+    };
+    if(all.length){
+      chipRow(document.getElementById("fsub"), "科目", subs.map(x=> subj(x).name), "sub");
+      chipRow(document.getElementById("ftype"), "题型", types, "type");
+      // 上面的 chip 值用的是显示名，这里映射回 id
+      [...document.getElementById("fsub").children].forEach((b,idx)=>{
+        const val = idx===0 ? "" : subs[idx-1];
+        b.onclick = ()=>{ st.sub = val; st.sel.clear(); render(); };
+        b.classList.toggle("on", st.sub === val);
+      });
+    }
+
+    const host = document.getElementById("list");
+    if(!all.length){
+      host.innerHTML = `<div class="loading" style="padding:60px 0">还没有错题，去刷几卷吧</div>`;
+    }
+    list.forEach(w=>{
+      const on = st.sel.has(w.key);
+      const row = el(`<div class="wrow${on ? " on" : ""}">
+        ${st.multi ? `<span class="wbox${on ? " on" : ""}"></span>` : ""}
         <div class="txt"><div class="sn">${esc(w.snippet)}</div>
           <div class="meta">${esc(subj(w.subId).name)} · ${esc(w.type)}题 · ${esc(w.mod||"")}</div></div>
         <div class="cnt">错 ${w.times} 次</div>
-      </div></button>`);
-    list.appendChild(r);
-  });
-  document.getElementById("start").onclick = ()=> practiceWrong(keys);
+      </div>`);
+      row.onclick = ()=>{
+        if(st.multi){
+          if(st.sel.has(w.key)) st.sel.delete(w.key); else st.sel.add(w.key);
+          render();
+        } else {
+          practiceWrong([w.key]);
+        }
+      };
+      host.appendChild(row);
+    });
+
+    const bs = document.getElementById("bstart");
+    if(bs) bs.onclick = ()=>{ if(!st.sel.size) return alert("先勾选要重练的题"); practiceWrong([...st.sel]); };
+    const bd = document.getElementById("bdel");
+    if(bd) bd.onclick = ()=>{
+      if(!st.sel.size) return alert("先勾选要移出的题");
+      if(!confirm(`把选中的 ${st.sel.size} 道题移出错题本？`)) return;
+      const book = wrongBook();
+      st.sel.forEach(k=> delete book[k]);
+      ls.set(K_WRONG, book);
+      st.sel.clear(); st.multi = false; render();
+    };
+    const ba = document.getElementById("ball");
+    if(ba) ba.onclick = ()=>{
+      const cur = st.list || [];
+      if(st.sel.size === cur.length) st.sel.clear(); else cur.forEach(k=> st.sel.add(k));
+      render();
+    };
+    const ball2 = document.getElementById("bstartall");
+    if(ball2) ball2.onclick = ()=>{
+      if(!st.list || !st.list.length) return;
+      practiceWrong(st.list);
+    };
+  };
+  render();
 }
 
 async function practiceWrong(keys){
@@ -853,15 +1121,21 @@ function renderQ(){
   const app = document.getElementById("app");
   app.innerHTML = `
   <div class="topbar"><div class="inner">
-    <button class="iconbtn" id="quit">退出</button>
+    <button class="iconbtn" id="quit">${S.mode==="exam" ? "交卷" : "退出"}</button>
     <div class="track"><div class="fill" id="fill"></div></div>
+    ${S.mode==="exam" && S.deadline ? `<div class="timer" id="timer">--:--</div>` : ""}
     <div class="counter" id="counter">${S.i+1} / ${total}</div>
   </div></div>
   <div class="wrap" id="body"></div>`;
   document.getElementById("fill").style.width = ((S.i)/total*100).toFixed(1)+"%";
   document.getElementById("quit").onclick = ()=>{
-    if(confirm("退出后进度会保留，确定吗？")){ if(S.mode==="wrong") home(); else subjectView(S.subId); }
+    if(S.mode === "exam"){
+      if(confirm("确定交卷？未作答的题按未答处理。")) finish();
+      return;
+    }
+    if(confirm("退出后进度会保留，确定吗？")){ if(S.mode==="wrong" || S.mode==="single") home(); else subjectView(S.subId); }
   };
+  if(S.mode === "exam") startTimer();
   const body = document.getElementById("body");
   const parts = splitStem(q);
   const structured = q.blocks && q.blocks.length;
@@ -928,6 +1202,7 @@ function submitChoice(){
   S.records[S.i] = { chosen, correct };
   recordAnswer(q, correct, chosen);
   if(S.mode === "paper") saveResume();
+  if(S.mode === "exam"){ examAdvance(); return; }
   paintChoice(q, S.records[S.i]);
 }
 
@@ -981,6 +1256,7 @@ function submitFill(){
   S.records[S.i] = { chosen:v, correct };
   recordAnswer(q, correct, v);
   if(S.mode === "paper") saveResume();
+  if(S.mode === "exam"){ examAdvance(); return; }
   document.getElementById("fillInput").disabled = true;
   paintFill(q, S.records[S.i]);
 }
@@ -1087,15 +1363,56 @@ function afterAnswer(){
   const actions = document.getElementById("actions");
   actions.innerHTML = "";
   const isLast = S.i === S.qs.length-1;
-  const btn = el(`<button class="btn" id="next">${isLast?"查看成绩":"下一题"}</button>`);
-  btn.onclick = next;
-  actions.appendChild(btn);
-  const sc = S.records.filter(r=>r&&r.correct).length;
-  const st = document.querySelector(".scoretag b");
-  if(st) st.textContent = sc;
+  if(S.mode === "single"){
+    const back = el(`<button class="btn" id="next">返回首页</button>`);
+    back.onclick = ()=>{ stopTimer(); home(); };
+    actions.appendChild(back);
+  } else {
+    const btn = el(`<button class="btn" id="next">${isLast?"交卷":"下一题"}</button>`);
+    btn.onclick = next;
+    actions.appendChild(btn);
+  }
   document.getElementById("counter").textContent = `${S.i+1} / ${S.qs.length}`;
   document.getElementById("fill").style.width = ((S.i+1)/S.qs.length*100).toFixed(1)+"%";
   btn.focus();
+}
+
+/* ---------------- 考试模式 ---------------- */
+async function startExam(subId, scope, n, mins){
+  let qs;
+  try{ qs = await loadPaper(subId, scope); }
+  catch(e){ alert("加载失败，请检查网络后重试"); return; }
+  let pool = qs.filter(q=> q.kind !== "subjective");
+  pool = shuffleArr(pool.map(q=> JSON.parse(JSON.stringify(q))));
+  if(n && n < pool.length) pool = pool.slice(0, n);
+  if(!pool.length){ alert("这套卷里没有可考的客观题"); return; }
+  S = { subId, paperId: scope, name: "模拟考试", qs: pool, i:0, picked: [], records: [],
+        t0: Date.now(), mode: "exam", deadline: mins ? Date.now() + mins*60000 : 0,
+        examCfg: {scope, n, mins} };
+  renderQ();
+}
+
+/* ---------------- 计时器 ---------------- */
+let timerId = null;
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } }
+function startTimer(){
+  stopTimer();
+  const t = document.getElementById("timer");
+  if(!t || !S || !S.deadline) return;
+  const tick = ()=>{
+    const left = Math.max(0, S.deadline - Date.now());
+    const m = Math.floor(left/60000), sec = Math.floor(left%60000/1000);
+    t.textContent = `剩 ${m}:${String(sec).padStart(2,"0")}`;
+    t.classList.toggle("urgent", left <= 60000);
+    if(left <= 0){ stopTimer(); finish(); }
+  };
+  tick();
+  timerId = setInterval(tick, 1000);
+}
+
+function examAdvance(){
+  if(S.i < S.qs.length-1){ S.i++; S.picked = []; renderQ(); }
+  else finish();
 }
 
 function next(){
@@ -1105,6 +1422,7 @@ function next(){
 
 /* ---------------- 结果 ---------------- */
 function finish(){
+  stopTimer();
   const total = S.qs.length;
   const right = S.records.filter(r=>r&&r.correct).length;
   const answered = S.records.filter(r=>r).length;
@@ -1135,7 +1453,7 @@ function finish(){
     <div class="result">
       <div style="color:var(--muted);font-size:13.5px;letter-spacing:2px">${title} · 已交卷</div>
       <div class="bigstat">${answered}<span> / ${total} 题</span></div>
-      <div style="color:var(--muted);font-size:14px">想停就停，退出后进度会保留</div>
+      <div style="color:var(--muted);font-size:14px">${S.mode === "exam" ? "本场模拟考试已结束" : "想停就停，退出后进度会保留"}</div>
       <div class="statrow">
         <div class="stat"><b>${right}</b><small>答对</small></div>
         <div class="stat"><b>${answered - right}</b><small>答错</small></div>
@@ -1144,7 +1462,7 @@ function finish(){
       </div>
       <div class="actions" style="justify-content:center;margin-top:18px">
         ${wrong.length?`<button class="btn" id="redo">重做错题（${wrong.length}）</button>`:""}
-        <button class="btn ghost" id="again">再做一遍</button>
+        <button class="btn ghost" id="again">${S.mode === "exam" ? "再考一次" : "再做一遍"}</button>
         <button class="btn ghost" id="back">返回</button>
       </div>
       ${Object.keys(mods).length?`<div class="modbar"><h3>分模块情况</h3>${Object.entries(mods).map(([m,v])=>`
@@ -1163,7 +1481,13 @@ function finish(){
     <div class="footer">答错的题已自动收进错题本；答对 2 次会自动移出。</div>
   </div>`;
   if(S.mode === "paper") clearResume();
-  document.getElementById("again").onclick = ()=> S.subId ? startPaper(S.subId, S.paperId) : practiceWrong(Object.keys(wrongBook()));
+  document.getElementById("again").onclick = ()=>{
+    if(S.mode === "exam" && S.examCfg){
+      const c = S.examCfg;
+      return startExam(S.subId, c.scope, c.n, c.mins);
+    }
+    return S.subId ? startPaper(S.subId, S.paperId) : practiceWrong(Object.keys(wrongBook()));
+  };
   document.getElementById("back").onclick = ()=> S.subId ? subjectView(S.subId) : home();
   const redo = document.getElementById("redo");
   if(redo) redo.onclick = ()=>{
@@ -1192,6 +1516,7 @@ document.addEventListener("keydown", (e)=>{
   try{
     MANIFEST = await loadManifest();
     IDX = await loadIdx();
+    applyFS();
     initMarquee();
     home();
   }catch(e){
