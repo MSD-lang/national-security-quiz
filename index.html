@@ -272,6 +272,18 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.6;font-family:inhe
   font-size:12.5px;color:var(--muted);cursor:pointer}
 .echip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .exampanel .btn{margin-top:12px}
+/* ---------- 三档提示 ---------- */
+.hintwrap{margin-top:12px}
+.hintbtn{border:1px dashed var(--line);background:none;border-radius:10px;padding:5px 13px;
+  font-size:12.5px;color:var(--accent);cursor:pointer}
+.hintbtn:hover{border-color:var(--accent);background:var(--accent-soft)}
+.hintbtn:disabled{color:var(--muted);border-style:solid;cursor:default;background:none}
+.hintlist{margin-top:9px;display:grid;gap:7px}
+.hitem{display:flex;gap:9px;background:var(--accent-soft);border-radius:11px;padding:8px 12px;
+  font-size:13px;line-height:1.6;color:var(--fg);animation:rise .18s ease}
+.hitem .hn{flex:none;width:17px;height:17px;border-radius:99px;background:var(--accent);color:#fff;
+  font-size:11px;display:grid;place-items:center;margin-top:2px}
+.hitem .hl b{color:var(--accent);font-weight:600;margin-right:7px}
 /* ---------- 计时器 ---------- */
 .timer{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);
   border:1px solid var(--line);border-radius:8px;padding:2px 8px;white-space:nowrap}
@@ -383,6 +395,32 @@ async function loadIdx(){
   }catch(e){
     return null;   // 索引失败时首页退化为只有总数，不影响答题
   }
+}
+
+/* ---------------- 三档提示 ---------------- */
+function mountHints(q){
+  const host = document.getElementById("hintwrap");
+  if(!host) return;
+  const hs = q.hints || [];
+  if(!hs.length){ host.remove(); return; }
+  let lv = 0;
+  host.innerHTML = `<button class="hintbtn" id="hintbtn">看提示</button><div class="hintlist" id="hintlist"></div>`;
+  const btn = host.querySelector("#hintbtn");
+  const list = host.querySelector("#hintlist");
+  const LABEL = q.kind === "fill" ? ["语境", "形态", "首字符"] : ["思路", "要素", "骨架"];
+  const draw = ()=>{
+    list.innerHTML = hs.slice(0, lv).map((h, i)=>
+      `<div class="hitem"><span class="hn">${i + 1}</span>
+        <span class="hl"><b>${LABEL[i]}</b>${esc(h)}</span></div>`).join("");
+    if(lv >= hs.length){
+      btn.disabled = true;
+      btn.textContent = "提示已全部显示";
+    } else {
+      btn.textContent = lv === 0 ? "看提示" : `再看一档（${lv + 1}/${hs.length}）`;
+    }
+  };
+  btn.onclick = ()=>{ if(lv < hs.length){ lv++; draw(); } };
+  draw();
 }
 
 /* ---------------- 搜索 ---------------- */
@@ -1235,8 +1273,10 @@ function judgeFill(input, ans){
 
 function renderFill(q, rec){
   document.getElementById("zone").innerHTML =
-    `<input class="field" id="fillInput" placeholder="输入答案，多个空用；分隔">`;
+    `<input class="field" id="fillInput" placeholder="输入答案，多个空用；分隔">
+     <div class="hintwrap" id="hintwrap"></div>`;
   const inp = document.getElementById("fillInput");
+  mountHints(q);
   const actions = document.getElementById("actions");
   if(rec){ inp.value = rec.chosen||""; inp.disabled = true; paintFill(q, rec); }
   else{
@@ -1266,8 +1306,10 @@ function paintFill(q, rec){ feedback(q, rec, rec.chosen); afterAnswer(); }
 /* ---------- 主观 ---------- */
 function renderSubjective(q, rec){
   document.getElementById("zone").innerHTML =
-    `<textarea class="field" id="subInput" placeholder="在这里作答（可留空，直接看参考答案自评）"></textarea>`;
+    `<textarea class="field" id="subInput" placeholder="在这里作答（可留空，直接看参考答案自评）"></textarea>
+     <div class="hintwrap" id="hintwrap"></div>`;
   const ta = document.getElementById("subInput");
+  mountHints(q);
   const actions = document.getElementById("actions");
   if(rec){ ta.value = rec.chosen||""; ta.disabled = true; paintSubjective(q, rec); }
   else{
