@@ -75,6 +75,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .scoretag{margin-left:auto;font-size:13px;color:var(--muted)}
 .scoretag b{color:var(--accent);font-size:15px}
 .stem{font-size:18.5px;line-height:1.7;font-weight:600;margin:0 0 18px;white-space:pre-wrap}
+details.stemfold{margin:-8px 0 18px;border:1px solid var(--line);border-radius:12px;
+  background:var(--card);padding:10px 14px}
+details.stemfold summary{cursor:pointer;font-size:13.5px;color:var(--muted);font-weight:500;list-style:none}
+details.stemfold summary::-webkit-details-marker{display:none}
+details.stemfold summary::before{content:"▸ ";color:var(--accent)}
+details.stemfold[open] summary::before{content:"▾ "}
+details.stemfold .foldbody{margin-top:10px;font-size:13px;line-height:1.55;white-space:pre;
+  overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace}
+.duptag{font-size:12px;padding:3px 9px;border-radius:999px;background:transparent;color:var(--muted);
+  border:1px dashed var(--line)}
 .opts{display:flex;flex-direction:column;gap:10px}
 .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;
   background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:13px 15px;
@@ -127,7 +137,8 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.6;font-family:inhe
 .mrow .num{flex:none;width:52px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 .wronglist{margin-top:22px;text-align:left}
 .wrongitem{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-bottom:10px}
-.wrongitem .q{font-weight:600;margin-bottom:8px;white-space:pre-wrap}
+.wrongitem .q{font-weight:600;margin-bottom:8px;white-space:pre-wrap;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .wrongitem .a{font-size:13.5px;color:var(--muted);white-space:pre-wrap}
 .wrongitem .a b{color:var(--ink)}
 .wrongitem .e{font-size:13.5px;margin-top:6px;color:var(--ink);white-space:pre-wrap}
@@ -459,6 +470,19 @@ async function practiceWrong(keys){
 }
 
 /* ---------------- 答题 ---------------- */
+function splitStem(q){
+  const s = q.stem || "";
+  if(s.length < 420) return {head:s, rest:""};
+  const marks = ["【表结构】","【表样例】","【输出样例】","【样例】","【输入格式】","【说明】"];
+  let cut = -1;
+  for(const m of marks){
+    const i = s.indexOf(m);
+    if(i > 40 && (cut < 0 || i < cut)) cut = i;
+  }
+  if(cut < 40) cut = Math.min(240, s.length);
+  return {head: s.slice(0, cut).trimEnd(), rest: s.slice(cut).trim()};
+}
+
 function renderQ(){
   const q = S.qs[S.i];
   const rec = S.records[S.i];
@@ -477,13 +501,16 @@ function renderQ(){
     if(confirm("退出后进度会保留，确定吗？")){ if(S.mode==="wrong") home(); else subjectView(S.subId); }
   };
   const body = document.getElementById("body");
+  const parts = splitStem(q);
   body.innerHTML = `
     <div class="qmeta">
       <span class="badge">${esc(q.type)}题</span>
       <span class="modtag">${esc(q.mod)}</span>
+      ${q.dup? `<span class="duptag" title="该题在题库中出现 ${q.dup} 次">重复题 ×${q.dup}</span>`:""}
       <span class="scoretag">已得 <b>${score}</b> 分</span>
     </div>
-    <div class="stem">${S.i+1}. ${esc(q.stem)}</div>
+    <div class="stem">${S.i+1}. ${esc(parts.head)}</div>
+    ${parts.rest? `<details class="stemfold"><summary>展开表结构与样例（题干共 ${q.stem.length} 字）</summary><div class="foldbody">${esc(parts.rest)}</div></details>`:""}
     <div id="zone"></div>
     <div id="fb"></div>
     <div class="actions" id="actions"></div>`;
@@ -651,6 +678,7 @@ function paintSubjective(q, rec){
 function feedback(q, rec, chosen){
   const showChosen = (q.kind === "choice" && chosen)
       ? `<span style="margin-left:16px" class="lbl">你的答案</span><b>${esc(chosen)}</b>` : "";
+  const canAppeal = (q.kind === "fill" && !rec.correct);
   document.getElementById("fb").innerHTML = `
     <div class="fb ${rec.correct?"right":"wrong"}">
       <div class="r">${rec.correct?"✓ 回答正确":"✗ 回答错误"}</div>
@@ -658,7 +686,34 @@ function feedback(q, rec, chosen){
       ${q.kind!=="choice" && chosen? `<div class="row"><span class="lbl">你的答案</span><b>${esc(chosen)}</b></div>`:""}
       ${q.exp?`<div class="row"><span class="lbl">解析</span>${esc(q.exp)}</div>`:""}
       <div class="src">${esc(q.src)}</div>
+      ${canAppeal? `<div class="actions" style="margin-top:10px">
+        <button class="btn ghost" id="appeal">我认为答对了</button>
+        <span class="hint">意思一致就算对</span></div>`:""}
     </div>`;
+  const ap = document.getElementById("appeal");
+  if(ap) ap.onclick = ()=> appealFill();
+}
+
+function appealFill(){
+  const q = S.qs[S.i];
+  const rec = S.records[S.i];
+  if(!rec || rec.correct) return;
+  const sid = q._sub || S.subId;
+  const key = qkey(sid, q.id);
+  const h = history();
+  if(h[key]){
+    h[key].right = (h[key].right||0) + 1;
+    h[key].wrong = Math.max(0, (h[key].wrong||0) - 1);
+    ls.set(K_HIST, h);
+  }
+  const w = wrongBook();
+  if(w[key]){ delete w[key]; ls.set(K_WRONG, w); }
+  rec.correct = true;
+  rec.appealed = true;
+  S.records[S.i] = rec;
+  if(S.mode === "paper") saveResume();
+  feedback(q, rec, rec.chosen);
+  afterAnswer();
 }
 
 function afterAnswer(){
@@ -697,6 +752,14 @@ function finish(){
     mods[q.mod].t++;
     if(S.records[i].correct) mods[q.mod].r++;
   });
+  let oT=0, oR=0, sT=0, sR=0;
+  S.qs.forEach((q,i)=>{
+    const r = S.records[i];
+    if(!r) return;
+    if(q.kind === "subjective"){ sT++; if(r.correct) sR++; }
+    else { oT++; if(r.correct) oR++; }
+  });
+  const hasSub = sT > 0;
   const app = document.getElementById("app");
   const title = S.subId ? `${esc(subj(S.subId).name)} · ${esc(S.name)}` : esc(S.name);
   app.innerHTML = `
@@ -707,6 +770,8 @@ function finish(){
       <div style="color:var(--muted);font-size:14px">满分 100 分（按正确率折算）</div>
       <div class="statrow">
         <div class="stat"><b>${right}/${total}</b><small>答对题数</small></div>
+        ${hasSub? `<div class="stat"><b>${oR}/${oT}</b><small>客观题</small></div>
+        <div class="stat"><b>${sR}/${sT}</b><small>主观题（自评）</small></div>`:""}
         <div class="stat"><b>${answered}</b><small>已作答</small></div>
         <div class="stat"><b>${mm}分${ss}秒</b><small>用时</small></div>
       </div>
