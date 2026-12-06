@@ -85,8 +85,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .qmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
 .badge{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
 .modtag{font-size:12px;color:var(--muted);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.scoretag{margin-left:auto;font-size:13px;color:var(--muted)}
-.scoretag b{color:var(--accent);font-size:15px}
 .stem{font-size:18.5px;line-height:1.7;font-weight:600;margin:0 0 18px;white-space:pre-wrap}
 /* ---- 结构化题干（数据库主观题） ---- */
 .qcontent{margin:0 0 18px}
@@ -178,8 +176,8 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.6;font-family:inhe
 .fb .lbl{color:var(--muted);margin-right:6px}
 .fb .src{font-size:12.5px;color:var(--muted);margin-top:8px}
 .result{text-align:center;padding-top:24px}
-.bigscore{font-size:64px;font-weight:800;line-height:1;letter-spacing:-2px;margin:8px 0 4px}
-.bigscore span{font-size:22px;font-weight:600;color:var(--muted);margin-left:4px}
+.bigstat{font-size:56px;font-weight:800;line-height:1;letter-spacing:-2px;margin:8px 0 4px}
+.bigstat span{font-size:20px;font-weight:600;color:var(--muted);margin-left:4px}
 .statrow{display:flex;justify-content:center;gap:26px;margin:18px 0 6px;flex-wrap:wrap}
 .stat{min-width:84px}
 .stat b{display:block;font-size:20px}
@@ -189,8 +187,8 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.6;font-family:inhe
 .mrow{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:4px 0}
 .mrow .name{flex:none;width:170px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .bar{flex:1;height:6px;background:var(--line);border-radius:999px;overflow:hidden}
-.mrow .bar i{display:block;height:100%;background:var(--ok)}
-.mrow .num{flex:none;width:52px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.mrow .bar i{display:block;height:100%;background:var(--accent);opacity:.5}
+.mrow .num{white-space:nowrap;flex:none;min-width:52px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 .wronglist{margin-top:22px;text-align:left}
 .wrongitem{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-bottom:10px}
 .wrongitem .q{font-weight:600;margin-bottom:8px;white-space:pre-wrap;
@@ -206,11 +204,11 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.6;font-family:inhe
 .wronglist .row .cnt{flex:none;font-size:12px;color:var(--bad);background:var(--bad-soft);border-radius:999px;padding:3px 9px}
 .footer{margin-top:28px;font-size:12.5px;color:var(--muted);text-align:center}
 /* ---------- 仪表盘 ---------- */
-.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 8px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
-.stat b{display:block;font-size:23px;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
-.stat b.warm{color:#b45309}
-.stat span{font-size:12px;color:var(--muted)}
+.dash .statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 8px}
+.dash .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+.dash .stat b{display:block;font-size:23px;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.dash .stat b.warm{color:#b45309}
+.dash .stat span{font-size:12px;color:var(--muted)}
 .dayline{font-size:12.5px;color:var(--muted);margin:0 0 14px 2px}
 .dayline b{color:var(--fg);font-variant-numeric:tabular-nums}
 .dash > .card.act{width:100%;text-align:left}
@@ -220,8 +218,6 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.6;font-family:inhe
 .card.subj .top .txt{flex:1;min-width:0}
 .card.subj .m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.subj .m2{font-size:12px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
-.ringwrap{position:relative;flex:none;display:grid;place-items:center}
-.ringwrap span{position:absolute;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .papers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
 .pbar span{display:flex;align-items:baseline;gap:6px;font-size:11.5px;color:var(--muted);margin-bottom:4px}
 .pbar i{font-style:normal;font-variant-numeric:tabular-nums;opacity:.85}
@@ -237,8 +233,8 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.6;font-family:inhe
   border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
 .chrow:last-child{border-bottom:0}
 .chrow .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chrow .w{flex:none;font-size:10.5px;color:#b45309;background:#fdf3e7;border-radius:5px;padding:0 5px}
-.chrow .v{flex:none;width:38px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.chrow .cbar{flex:none;width:64px;height:4px;border-radius:99px;background:var(--line);overflow:hidden}
+.chrow .cbar i{display:block;height:100%;border-radius:99px;background:var(--accent);opacity:.5}
 .chrow .v2{flex:none;width:48px;text-align:right;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
 .datacard{cursor:default}
 .databar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 8px}
@@ -249,8 +245,8 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.6;font-family:inhe
 @media (max-width:520px){
   .hero h1{font-size:23px}
   .papers{grid-template-columns:1fr 1fr;gap:10px}
-  .stat{padding:9px 11px}
-  .stat b{font-size:20px}
+  .dash .stat{padding:9px 11px}
+  .dash .stat b{font-size:20px}
   .card.subj .top{gap:10px}
   .ringwrap svg{width:44px;height:44px}
   .stem{font-size:17px}
@@ -453,23 +449,22 @@ function home(){
   const resume = ls.get(K_RESUME, {});
 
   const per = {};
-  let gSeen = 0, gR = 0, gW = 0, gTotal = 0;
+  let gSeen = 0, gTotal = 0;
   MANIFEST.subjects.forEach(s=>{
     const ids = allIdsOf(s.id);
     const st = ids.length ? rangeStats(s.id, ids, h) : {seen:0, r:0, w:0, att:0, acc:null};
     st.total = s.total;
     per[s.id] = st;
-    gSeen += st.seen; gR += st.r; gW += st.w; gTotal += s.total;
+    gSeen += st.seen; gTotal += s.total;
   });
   const gPct = gTotal ? Math.round(gSeen / gTotal * 100) : 0;
-  const gAcc = (gR + gW) ? gR / (gR + gW) : null;
 
   const app = document.getElementById("app");
   app.innerHTML = `
   <div class="wrap">
     <div class="hero">
       <h1>期末复习</h1>
-      <p>一题一屏 · 答完立刻看对错与解析 · 交卷出总分</p>
+      <p>一题一屏 · 答完立刻看对错与解析 · 进度自动保存</p>
     </div>
     <div class="dash" id="dash"></div>
     <div class="cards home" id="cards"></div>
@@ -502,14 +497,12 @@ function home(){
   const stat = el(`<div>
     <div class="statrow">
       <div class="stat"><b>${gPct}%</b><span>总进度 ${gSeen}/${gTotal}</span></div>
-      <div class="stat"><b>${gAcc == null ? "—" : Math.round(gAcc * 100) + "%"}</b><span>正确率</span></div>
+      <div class="stat"><b>${di.today}</b><span>今日已做</span></div>
       <div class="stat"><b class="${wbN ? "warm" : ""}">${wbN}</b><span>待巩固</span></div>
     </div>
     <div class="dayline">${
-      di.today
-        ? `今日已做 <b>${di.today}</b> 题${di.todayRight ? ` · 对 <b>${di.todayRight}</b>` : ""}`
-        : "今天还没开始"
-    }${di.streak > 1 ? ` · 连续 <b>${di.streak}</b> 天` : ""}</div>
+      di.today ? `已连续刷题 <b>${di.streak}</b> 天` : "今天还没开始"
+    }</div>
   </div>`);
   dash.appendChild(stat);
 
@@ -518,7 +511,6 @@ function home(){
   MANIFEST.subjects.forEach(s=>{
     const st = per[s.id];
     const pct = Math.round(st.seen / s.total * 100);
-    const accTxt = st.acc == null ? "—" : Math.round(st.acc * 100) + "%";
     const ix = IDX && IDX[s.id];
 
     const papersHTML = ix ? Object.keys(ix.papers).map(pid=>{
@@ -533,26 +525,19 @@ function home(){
     if(ix){
       chaps = ix.mods.map(m=>{
         const cs = rangeStats(s.id, m.ids, h);
-        return {name: m.m, seen: cs.seen, att: cs.att, acc: cs.acc, total: m.ids.length};
-      }).sort((a,b)=>{
-        const av = a.att >= 3 ? a.acc : null, bv = b.att >= 3 ? b.acc : null;
-        if(av == null && bv == null) return b.seen - a.seen;
-        if(av == null) return 1;
-        if(bv == null) return -1;
-        return av - bv;
-      });
+        return {name: m.m, seen: cs.seen, total: m.ids.length};
+      }).sort((a,b)=> (a.seen / a.total) - (b.seen / b.total));
     }
     const chapRows = chaps.map(c=>{
-      const weak = c.att >= 5 && c.acc != null && c.acc < 0.7;
+      const p = c.total ? Math.round(c.seen / c.total * 100) : 0;
       return `<div class="chrow">
         <span class="n">${esc(c.name)}</span>
-        ${weak ? '<span class="w">弱</span>' : ""}
-        <span class="v">${c.att ? Math.round(c.acc * 100) + "%" : "—"}</span>
+        <span class="cbar"><i style="width:${p}%"></i></span>
         <span class="v2">${c.seen}/${c.total}</span></div>`;
     }).join("");
     const chapSum = chaps.length
-      ? `章节明细 <span class="dm">${chaps[0].att >= 3 ? "最弱 " + esc(chaps[0].name) : chaps.length + " 项"}</span>`
-      : "章节明细";
+      ? `章节进度 <span class="dm">${chaps.length} 项</span>`
+      : "章节进度";
 
     const card = el(`<div class="card big subj">
       <button class="cardhead">
@@ -563,7 +548,6 @@ function home(){
             <div class="m">${esc(s.desc)}</div>
             <div class="m2">已做 ${st.seen}/${s.total}（${pct}%）</div>
           </div>
-          <div class="ringwrap">${ringSVG(st.acc)}<span>${accTxt}</span></div>
         </div>
         <div class="bar-mini"><i style="width:${pct}%"></i></div>
       </button>
@@ -950,7 +934,6 @@ function renderQ(){
   const q = S.qs[S.i];
   const rec = S.records[S.i];
   const total = S.qs.length;
-  const score = S.records.filter(r=>r&&r.correct).length;
   const app = document.getElementById("app");
   app.innerHTML = `
   <div class="topbar"><div class="inner">
@@ -972,7 +955,6 @@ function renderQ(){
       <span class="badge">${esc(q.type)}题</span>
       <span class="modtag">${esc(q.mod)}</span>
       ${q.dup? `<span class="duptag" title="该题在题库中出现 ${q.dup} 次">重复题 ×${q.dup}</span>`:""}
-      <span class="scoretag">已得 <b>${score}</b> 分</span>
     </div>
     ${structured
       ? `<div class="qcontent">${renderBlocks(q.blocks)}</div>`
@@ -1210,16 +1192,17 @@ function finish(){
   const total = S.qs.length;
   const right = S.records.filter(r=>r&&r.correct).length;
   const answered = S.records.filter(r=>r).length;
-  const score = Math.round(right/total*100);
   const secs = Math.round((Date.now()-S.t0)/1000);
   const mm = Math.floor(secs/60), ss = secs%60;
   const wrong = S.qs.map((q,i)=>({q,rec:S.records[i]})).filter(x=>x.rec && !x.rec.correct);
   const mods = {};
   S.qs.forEach((q,i)=>{
-    if(!S.records[i]) return;
-    mods[q.mod] = mods[q.mod] || {t:0,r:0};
+    const r = S.records[i];
+    mods[q.mod] = mods[q.mod] || {t:0, d:0, w:0};
     mods[q.mod].t++;
-    if(S.records[i].correct) mods[q.mod].r++;
+    if(!r) return;
+    mods[q.mod].d++;
+    if(!r.correct) mods[q.mod].w++;
   });
   let oT=0, oR=0, sT=0, sR=0;
   S.qs.forEach((q,i)=>{
@@ -1235,13 +1218,12 @@ function finish(){
   <div class="wrap">
     <div class="result">
       <div style="color:var(--muted);font-size:13.5px;letter-spacing:2px">${title} · 已交卷</div>
-      <div class="bigscore">${score}<span>分</span></div>
-      <div style="color:var(--muted);font-size:14px">满分 100 分（按正确率折算）</div>
+      <div class="bigstat">${answered}<span> / ${total} 题</span></div>
+      <div style="color:var(--muted);font-size:14px">想停就停，退出后进度会保留</div>
       <div class="statrow">
-        <div class="stat"><b>${right}/${total}</b><small>答对题数</small></div>
-        ${hasSub? `<div class="stat"><b>${oR}/${oT}</b><small>客观题</small></div>
-        <div class="stat"><b>${sR}/${sT}</b><small>主观题（自评）</small></div>`:""}
-        <div class="stat"><b>${answered}</b><small>已作答</small></div>
+        <div class="stat"><b>${right}</b><small>答对</small></div>
+        <div class="stat"><b>${answered - right}</b><small>答错</small></div>
+        ${hasSub? `<div class="stat"><b>${sR}/${sT}</b><small>主观题（自评）</small></div>`:""}
         <div class="stat"><b>${mm}分${ss}秒</b><small>用时</small></div>
       </div>
       <div class="actions" style="justify-content:center;margin-top:18px">
@@ -1249,10 +1231,10 @@ function finish(){
         <button class="btn ghost" id="again">再做一遍</button>
         <button class="btn ghost" id="back">返回</button>
       </div>
-      ${Object.keys(mods).length?`<div class="modbar"><h3>分模块正确率</h3>${Object.entries(mods).map(([m,v])=>`
+      ${Object.keys(mods).length?`<div class="modbar"><h3>分模块情况</h3>${Object.entries(mods).map(([m,v])=>`
         <div class="mrow"><span class="name">${esc(m)}</span>
-          <span class="bar"><i style="width:${(v.r/v.t*100).toFixed(0)}%"></i></span>
-          <span class="num">${v.r}/${v.t}</span></div>`).join("")}</div>`:""}
+          <span class="bar"><i style="width:${(v.d/v.t*100).toFixed(0)}%"></i></span>
+          <span class="num">做 ${v.d}/${v.t}${v.w? ` · 错 ${v.w}`:""}</span></div>`).join("")}</div>`:""}
       ${wrong.length?`<div class="wronglist"><h3 style="font-size:14px;color:var(--muted);letter-spacing:1px">错题回顾</h3>
         ${wrong.map(({q,rec})=>`
           <div class="wrongitem">
